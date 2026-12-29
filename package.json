@@ -9,7 +9,11 @@
     "postinstall": "prisma generate",
     "typecheck": "tsc --noEmit",
     "db:generate": "prisma generate",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "chunk": "tsx scripts/chunk.ts",
+    "verify:embed": "tsx scripts/verify-embeddings.ts",
+    "ingest": "tsx scripts/ingest.ts",
+    "plan": "tsx scripts/query-plan.ts"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",

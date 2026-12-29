@@ -1,0 +1,5 @@
+ total_chunks | with_embeddings | admin_only_chunks 
+--------------+-----------------+-------------------
+           44 |              44 |                 9
+(1 row)
+

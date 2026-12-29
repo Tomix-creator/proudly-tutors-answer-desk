@@ -1,0 +1,11 @@
+
+> proudly-tutors-answer-desk@0.1.0 verify:embed
+> tsx scripts/verify-embeddings.ts
+
+Verifying Gemini embeddings (gemini-embedding-001, target dim=768)...
+Document vector length:   768
+Related query length:     768
+Unrelated query length:   768
+Cosine distance (related):   0.2552 (smaller = closer)
+Cosine distance (unrelated): 0.5501
+PASS: Embeddings verified before writing any rows to PostgreSQL.

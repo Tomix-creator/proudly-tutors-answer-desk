@@ -1,0 +1,9 @@
+
+> proudly-tutors-answer-desk@0.1.0 chunk
+> tsx scripts/chunk.ts
+
+Cards loaded:       42
+Total chunks:       44
+Chunk char limit:   650 (max observed: 636)
+Visibility counts:  parent_student=24, tutor=30, admin=44
+All chunks retain parent card title prefix and non-empty visibility.
