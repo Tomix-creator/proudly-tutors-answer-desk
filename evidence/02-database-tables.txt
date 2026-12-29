@@ -1,0 +1,34 @@
+              List of relations
+ Schema |        Name        | Type  | Owner 
+--------+--------------------+-------+-------
+ public | _prisma_migrations | table | mac
+ public | audit_logs         | table | mac
+ public | cards              | table | mac
+ public | chunks             | table | mac
+ public | money              | table | mac
+ public | money_attempts     | table | mac
+ public | permissions        | table | mac
+ public | role_permissions   | table | mac
+ public | roles              | table | mac
+ public | sessions           | table | mac
+ public | user_roles         | table | mac
+ public | users              | table | mac
+(12 rows)
+
+                                          Table "public.chunks"
+   Column    |              Type              | Collation | Nullable |              Default               
+-------------+--------------------------------+-----------+----------+------------------------------------
+ id          | integer                        |           | not null | nextval('chunks_id_seq'::regclass)
+ card_id     | integer                        |           | not null | 
+ chunk_index | integer                        |           | not null | 
+ card_title  | text                           |           | not null | 
+ content     | text                           |           | not null | 
+ visibility  | text[]                         |           |          | 
+ embedding   | vector(768)                    |           |          | 
+ created_at  | timestamp(3) without time zone |           | not null | CURRENT_TIMESTAMP
+Indexes:
+    "chunks_pkey" PRIMARY KEY, btree (id)
+    "chunks_card_id_chunk_index_key" UNIQUE, btree (card_id, chunk_index)
+Foreign-key constraints:
+    "chunks_card_id_fkey" FOREIGN KEY (card_id) REFERENCES cards(id) ON UPDATE CASCADE ON DELETE CASCADE
+

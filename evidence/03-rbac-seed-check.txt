@@ -1,0 +1,9 @@
+           email           |      role      
+---------------------------+----------------
+ parent@proudlytutors.demo | parent_student
+ tutor@proudlytutors.demo  | tutor
+ admin@proudlytutors.demo  | admin
+ lead@proudlytutors.demo   | tutor
+ lead@proudlytutors.demo   | admin
+(5 rows)
+

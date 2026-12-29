@@ -6,12 +6,17 @@ node_modules/
 .env.local
 .env.*.local
 
+# Generated Prisma client (rebuilt via postinstall)
+generated/
+
 # Build & runtime outputs
 .next/
 dist/
 build/
 out/
+.vercel/
 
 # Logs & OS files
 *.log
+*.tsbuildinfo
 .DS_Store

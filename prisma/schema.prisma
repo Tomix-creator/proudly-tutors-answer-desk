@@ -1,0 +1,189 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Identity & Sessions (Brief 1: no role column on users; no cached role on sessions)
+// ---------------------------------------------------------------------------
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  fullName     String   @map("full_name")
+  passwordHash String   @map("password_hash")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  sessions      Session[]
+  userRoles     UserRole[]
+  money         Money[]
+  moneyAttempts MoneyAttempt[]
+  auditLogs     AuditLog[]
+
+  @@map("users")
+}
+
+model Session {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  tokenHash String   @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("sessions")
+}
+
+// ---------------------------------------------------------------------------
+// RBAC Tables (Brief 1 Step 2: roles, permissions, role_permissions, user_roles)
+// ---------------------------------------------------------------------------
+
+model Role {
+  id          Int      @id @default(autoincrement())
+  name        String   @unique
+  description String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  rolePermissions RolePermission[]
+  userRoles       UserRole[]
+
+  @@map("roles")
+}
+
+model Permission {
+  id          Int    @id @default(autoincrement())
+  code        String @unique
+  description String
+
+  rolePermissions RolePermission[]
+
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       Int @map("role_id")
+  permissionId Int @map("permission_id")
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model UserRole {
+  userId     Int      @map("user_id")
+  roleId     Int      @map("role_id")
+  assignedAt DateTime @default(now()) @map("assigned_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role Role @relation(fields: [roleId], references: [id], onDelete: Cascade)
+
+  @@id([userId, roleId])
+  @@map("user_roles")
+}
+
+// ---------------------------------------------------------------------------
+// Money & Money Attempts (Stage 3 required tables for Proudly Tutors ledger)
+// ---------------------------------------------------------------------------
+
+model Money {
+  id          Int      @id @default(autoincrement())
+  userId      Int      @map("user_id")
+  kind        String   // "tuition_payment" | "tutor_payout"
+  amountMinor Int      @map("amount_minor")
+  currency    String   @default("GBP")
+  status      String   @default("confirmed")
+  reference   String   @unique
+  description String
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("money")
+}
+
+model MoneyAttempt {
+  id             Int      @id @default(autoincrement())
+  userId         Int      @map("user_id")
+  kind           String   // "tuition_payment" | "tutor_payout"
+  amountMinor    Int      @map("amount_minor")
+  currency       String   @default("GBP")
+  status         String   // "pending" | "failed" | "abandoned" | "succeeded"
+  idempotencyKey String   @unique @map("idempotency_key")
+  errorReason    String?  @map("error_reason")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@map("money_attempts")
+}
+
+// ---------------------------------------------------------------------------
+// Knowledge Cards & Chunks with pgvector (Stage 3 + Brief 1 Step 3)
+// ---------------------------------------------------------------------------
+
+model Card {
+  id                 Int      @id @default(autoincrement())
+  slug               String   @unique
+  title              String
+  category           String
+  ownerName          String   @map("owner_name")
+  reviewIntervalDays Int      @map("review_interval_days")
+  sourceUpdatedAt    DateTime @map("source_updated_at")
+  visibility         String[] // Allowed roles e.g. ["parent_student", "tutor", "admin"]
+  body               String
+  createdAt          DateTime @default(now()) @map("created_at")
+  updatedAt          DateTime @updatedAt @map("updated_at")
+
+  chunks Chunk[]
+
+  @@map("cards")
+}
+
+model Chunk {
+  id         Int                          @id @default(autoincrement())
+  cardId     Int                          @map("card_id")
+  chunkIndex Int                          @map("chunk_index")
+  cardTitle  String                       @map("card_title")
+  content    String
+  visibility String[]                     // Copied from parent Card; never empty
+  embedding  Unsupported("vector(768)")?
+  createdAt  DateTime                     @default(now()) @map("created_at")
+
+  card Card @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@unique([cardId, chunkIndex])
+  @@map("chunks")
+}
+
+// ---------------------------------------------------------------------------
+// Audit Log (Brief 1 Step 7: logs every question AND every refusal)
+// ---------------------------------------------------------------------------
+
+model AuditLog {
+  id             Int      @id @default(autoincrement())
+  userId         Int?     @map("user_id")
+  userEmail      String   @map("user_email")
+  rolesSnapshot  String[] @map("roles_snapshot")
+  questionText   String   @map("question_text")
+  outcome        String   // "answered" | "refused" | "unauthenticated"
+  chunkIds       Int[]    @map("chunk_ids")
+  distanceScores Float[]  @map("distance_scores")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("audit_logs")
+}
