@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Environment secrets (NEVER commit real secrets)
+.env
+.env.local
+.env.*.local
+
+# Build & runtime outputs
+.next/
+dist/
+build/
+out/
+
+# Logs & OS files
+*.log
+.DS_Store
