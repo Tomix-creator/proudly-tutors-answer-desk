@@ -13,7 +13,8 @@
     "chunk": "tsx scripts/chunk.ts",
     "verify:embed": "tsx scripts/verify-embeddings.ts",
     "ingest": "tsx scripts/ingest.ts",
-    "plan": "tsx scripts/query-plan.ts"
+    "plan": "tsx scripts/query-plan.ts",
+    "measure": "tsx scripts/measure-brief1.ts"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
